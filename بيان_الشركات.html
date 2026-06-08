@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="بيان الشركات">
+<title>بيان الشركات</title>
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE8;
+    --border: rgba(0,0,0,0.10);
+    --border2: rgba(0,0,0,0.18);
+    --text: #1A1A18;
+    --text2: #6B6A64;
+    --text3: #9B9A94;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --red-bg: #FCEBEB;
+    --red-text: #A32D2D;
+    --gray-bg: #F1EFE8;
+    --gray-text: #5F5E5A;
+    --amber-bg: #FAEEDA;
+    --amber-text: #854F0B;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1A1A18;
+      --surface: #252522;
+      --surface2: #2E2E2A;
+      --border: rgba(255,255,255,0.10);
+      --border2: rgba(255,255,255,0.18);
+      --text: #F0EEE8;
+      --text2: #A0A09A;
+      --text3: #6A6A64;
+      --blue: #4A90D9;
+      --blue-bg: #0C2A44;
+      --blue-text: #85B7EB;
+      --green-bg: #1A2E0A;
+      --green-text: #97C459;
+      --red-bg: #2E0A0A;
+      --red-text: #F09595;
+      --gray-bg: #2C2C2A;
+      --gray-text: #B4B2A9;
+      --amber-bg: #2A1A04;
+      --amber-text: #EF9F27;
+      --shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .header { background: var(--surface); border-bottom: 0.5px solid var(--border); padding: 16px; position: sticky; top: 0; z-index: 100; }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .header-title { font-size: 18px; font-weight: 600; color: var(--text); }
+  .header-count { font-size: 12px; color: var(--text2); background: var(--surface2); padding: 4px 10px; border-radius: 20px; }
+  .search-wrap { position: relative; }
+  .search-wrap input {
+    width: 100%; height: 42px; border-radius: var(--radius-sm);
+    border: 0.5px solid var(--border2); background: var(--surface2);
+    color: var(--text); font-size: 15px; padding: 0 42px 0 12px;
+    outline: none; direction: rtl;
+    -webkit-appearance: none;
+  }
+  .search-wrap input:focus { border-color: var(--blue); background: var(--surface); }
+  .search-icon { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; font-size: 18px; }
+  .clear-btn { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); background: var(--text3); border: none; color: var(--surface); width: 18px; height: 18px; border-radius: 50%; font-size: 12px; cursor: pointer; display: none; align-items: center; justify-content: center; line-height: 1; }
+
+  /* Filter tabs */
+  .filter-row { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 4px; scrollbar-width: none; }
+  .filter-row::-webkit-scrollbar { display: none; }
+  .filter-btn { flex-shrink: 0; padding: 6px 14px; border-radius: 20px; font-size: 13px; border: 0.5px solid var(--border2); background: var(--surface); color: var(--text2); cursor: pointer; transition: all 0.15s; }
+  .filter-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
+
+  /* List */
+  .list { padding: 8px 16px 80px; }
+  .list-item {
+    background: var(--surface); border: 0.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px; margin-bottom: 8px;
+    cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 12px;
+  }
+  .list-item:active { transform: scale(0.98); background: var(--surface2); }
+  .list-item.active { border-color: var(--blue); border-width: 1.5px; }
+  .item-avatar {
+    width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue-bg); color: var(--blue-text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+  }
+  .item-body { flex: 1; min-width: 0; }
+  .item-name { font-size: 14px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-sub { font-size: 12px; color: var(--text2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item-arrow { color: var(--text3); font-size: 16px; }
+
+  /* Empty state */
+  .empty { text-align: center; padding: 60px 20px; color: var(--text2); }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-text { font-size: 15px; }
+
+  /* Detail panel - modal style */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; }
+  .overlay.show { display: block; }
+  .detail-sheet {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 201;
+    background: var(--surface); border-radius: 20px 20px 0 0;
+    max-height: 90vh; overflow-y: auto; transform: translateY(100%);
+    transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .detail-sheet.show { transform: translateY(0); }
+  .sheet-handle { width: 36px; height: 4px; background: var(--border2); border-radius: 2px; margin: 12px auto 0; }
+  .sheet-content { padding: 16px 20px 24px; }
+  .sheet-header { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+  .sheet-avatar {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background: var(--blue-bg); color: var(--blue-text);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600;
+  }
+  .sheet-name { font-size: 17px; font-weight: 600; color: var(--text); line-height: 1.3; }
+  .sheet-mmol { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-gray { background: var(--gray-bg); color: var(--gray-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.07em; margin: 16px 0 8px; }
+  .info-card { background: var(--surface2); border-radius: var(--radius-sm); overflow: hidden; }
+  .info-row { display: flex; align-items: center; padding: 11px 14px; border-bottom: 0.5px solid var(--border); gap: 10px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-label { font-size: 12px; color: var(--text2); flex-shrink: 0; min-width: 110px; }
+  .info-val { font-size: 13px; color: var(--text); flex: 1; text-align: left; direction: ltr; word-break: break-all; font-family: 'SF Mono', 'Fira Code', monospace; }
+  .info-val.rtl { direction: rtl; font-family: inherit; text-align: right; }
+  .copy-btn { flex-shrink: 0; background: var(--surface); border: 0.5px solid var(--border2); border-radius: 6px; color: var(--text2); font-size: 11px; padding: 4px 8px; cursor: pointer; transition: all 0.15s; }
+  .copy-btn:active { background: var(--blue-bg); color: var(--blue-text); }
+  .note-box { background: var(--amber-bg); border-radius: var(--radius-sm); padding: 10px 14px; }
+  .note-text { font-size: 13px; color: var(--amber-text); }
+  .close-btn { width: 100%; margin-top: 16px; padding: 14px; background: var(--surface2); border: 0.5px solid var(--border); border-radius: var(--radius-sm); font-size: 15px; color: var(--text); cursor: pointer; text-align: center; font-weight: 500; }
+  .close-btn:active { background: var(--border); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="header-title">📋 بيان الشركات</div>
+    <div class="header-count" id="countBadge">68 شركة</div>
+  </div>
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="ابحث بالاسم أو رقم الضريبي أو الميل..." oninput="doSearch(this.value)">
+    <button class="clear-btn" id="clearBtn" onclick="clearSearch()">✕</button>
+  </div>
+</div>
+
+<div class="filter-row">
+  <button class="filter-btn active" onclick="setFilter('all', this)">الكل</button>
+  <button class="filter-btn" onclick="setFilter('مسجل', this)">مسجل ضريبي</button>
+  <button class="filter-btn" onclick="setFilter('غير مسجل', this)">غير مسجل</button>
+  <button class="filter-btn" onclick="setFilter('الجديدة', this)">منظومة جديدة</button>
+  <button class="filter-btn" onclick="setFilter('القديم', this)">منظومة قديمة</button>
+</div>
+
+<div class="list" id="listContainer"></div>
+
+<div class="overlay" id="overlay" onclick="closeDetail()"></div>
+<div class="detail-sheet" id="detailSheet">
+  <div class="sheet-handle"></div>
+  <div class="sheet-content" id="sheetContent"></div>
+</div>
+
+<script>
+const companies = [
+  {n:"محسن حسين محمد",m:"محسن حسين محمد",k:"فردي",bk:"26111060104292",tax:"483859885",mail:"Taxes.001@outlook.com",sys:"الجديدة",u1:"Mohssein1020",p1:"Taxes102030",u2:"Taxes.001@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"مؤسسة التقدم للتوريدات",m:"محمد علي محمد ابراهيم",k:"فردي",bk:"26602270101851",tax:"310778042",mail:"Taxes.004@outlook.com",sys:"الجديدة",u1:"M_310778042",p1:"Taxes102030",u2:"Taxes.004@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"النورس لتشكيل المعادن",m:"محمد قطب السيد نور الدين",k:"فردي",bk:"26604270101934",tax:"273745417",mail:"Taxes.006@outlook.com",sys:"الجديدة",u1:"M_273745417",p1:"Taxes102030",u2:"Taxes.006@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"الاخوة لصيانة السيارات",m:"احمد حسين ذكي السيد",k:"فردي",bk:"27610011402571",tax:"273885510",mail:"Taxes.007@outlook.com",sys:"الجديدة",u1:"A_273885510",p1:"Taxes102023",u2:"Taxes.007@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"علي ياسين سليم سالم",m:"علي ياسين سليم سالم",k:"فردي",bk:"26804231400613",tax:"338095268",mail:"Taxes.ali12@outlook.com",sys:"الجديدة",u1:"A_338095268",p1:"Taxes102030",u2:"Taxes.ali12@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"مؤسسة الحرية للصناعة والتجارة",m:"فوزي حسين فوزي محمد علي",k:"شركة تضامن",bk:"28411290101773",tax:"697056317",mail:"Taxes.FZ@outlook.com",sys:"الجديدة",u1:"F_697056317",p1:"Taxes102030",u2:"Taxes.FZ@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"شركة الفاروق لتجارة الاسمنت",m:"عادل فاروق عبدالعليم عبدالفتاح",k:"شركة توصية بسيطة",bk:"27012292101911",tax:"697056805",mail:"Taxes.014@outlook.com",sys:"الجديدة",u1:"F_697056805",p1:"Taxes102030",u2:"Taxes.014@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:"رقم التليفون المسجل: 1274259044"},
+  {n:"المتحدة للتوريدات",m:"محمود خالد عبده علي المعلاوي",k:"فردي",bk:"29307111401753",tax:"508417074",mail:"Taxes.016@outlook.com",sys:"الجديدة",u1:"M_508417074",p1:"Taxes102030",u2:"Taxes.016@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"الطباخ للتوريدات",m:"جمال محمد احمد",k:"فردي",bk:"26510281400378",tax:"249880598",mail:"Taxes.017@outlook.com",sys:"الجديدة",u1:"G_249880598",p1:"Taxes102030",u2:"Taxes.017@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"شركة النور لخدمات النظافة",m:"محمد عبد الحميد محمد نصر",k:"فردي",bk:"27205110103517",tax:"337881510",mail:"Taxes.019@outlook.com",sys:"الجديدة",u1:"337881510_0",p1:"Taxes102030$",u2:"Momr74@yahoo.com",p2:"Taxes102030$",vat:"مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"المدينة المنورة للتجارة والتوريدات",m:"عمرو صلاح العيساوي",k:"فردي",bk:"28308031401178",tax:"512919259",mail:"Taxes.032@outlook.com",sys:"الجديدة",u1:"A_512919259",p1:"Taxes102030$",u2:"Taxes.032@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"مكة للتوريدات العمومية",m:"حسن ابراهيم عبدالعزيز علي",k:"فردي",bk:"28806040100512",tax:"730818926",mail:"Taxes.020@outlook.com",sys:"الجديدة",u1:"E_730818926",p1:"Taxes102030",u2:"",p2:"",vat:"مسجل",note:"توقف نهائي — تم تسليم البطاقة الضريبية"},
+  {n:"عريضه للكرتون",m:"حسن سليمان عريضه",k:"فردي",bk:"28810201402155",tax:"264231465",mail:"taxes.ha@outlook.com",sys:"الجديدة",u1:"h_264231465",p1:"Taxes102030",u2:"",p2:"",vat:"غير مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"مؤسسة تعلب للتوريدات العمومية",m:"سارى ابراهيم مصطفى تعلب",k:"فردي",bk:"27203041700416",tax:"264377370",mail:"Taxes.2066@outlook.com",sys:"الجديدة",u1:"SA_264377370",p1:"Taxes102030",u2:"",p2:"",vat:"مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"كافيه شبل",m:"شبل سعيد محمد",k:"فردي",bk:"",tax:"",mail:"taxes205019@outlook.com",sys:"الجديدة",u1:"SH_246575239",p1:"Taxes102030",u2:"",p2:"",vat:"غير مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"شركة المحبة للتوريدات",m:"صابرين جميل صدقة",k:"فردي",bk:"27807090101261",tax:"227773012",mail:"Taxes.031@outlook.com",sys:"الجديدة",u1:"SG_227773012",p1:"Taxes102030",u2:"Taxes.031@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"يوسف سلامة يوسف",m:"يوسف سلامة يوسف",k:"فردي",bk:"26904151401877",tax:"273970410",mail:"Taxes205020@outlook.com",sys:"الجديدة",u1:"Y_273970410",p1:"Taxes102030",u2:"Taxes205020@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"استارزلتجهيز المطابخ",m:"مصطفي السيد سلطان",k:"فردي",bk:"27601222301675",tax:"483895180",mail:"Taxes205024@outlook.com",sys:"الجديدة",u1:"M_483895180",p1:"Taxes102030",u2:"Taxes205024@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"عصام صلاح العيساوي محمد",m:"عصام صلاح العيساوي محمد",k:"فردي",bk:"27504070101599",tax:"263783782",mail:"Taxes202532@outlook.com",sys:"الجديدة",u1:"A_263783782",p1:"Taxes102030",u2:"Taxes202532@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:""},
+  {n:"صيدليات هاني عبد الظاهر",m:"هاني صلاح عبد الظاهر عبده",k:"فردي",bk:"28412261700176",tax:"552753076",mail:"khaleditosherief@gmail.com",sys:"الجديدة",u1:"H_552753076",p1:"Taxes102030",u2:"khaleditosherief@gmail.com",p2:"Test30@Test",vat:"مسجل",note:""},
+  {n:"دنتال كبتيال",m:"محمود رضا جمال",k:"فردي",bk:"29304021401194",tax:"648142698",mail:"Taxes202533@outlook.com",sys:"الجديدة",u1:"M_648142698",p1:"Taxes102030",u2:"mahmoudreda1993@yahoo.com",p2:"Taxes102030$",vat:"مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"برو لتجارة و تشكيل المعادن",m:"شريف صلاح هريدي السيد",k:"فردي",bk:"27909030102096",tax:"699337747",mail:"Taxes.48385988@outlook.com",sys:"الجديدة",u1:"SH_699337747",p1:"Taxes102030",u2:"comanypro@gmail.com",p2:"123456Pro@12",vat:"مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"انفينتي",m:"حسين سمير محمد حسين",k:"فردي",bk:"29709141400574",tax:"707102774",mail:"taxes.4838598851@outlook.com",sys:"الجديدة",u1:"H_707102774",p1:"Taxes102030",u2:"infinity.company196@gmail.com",p2:"Taxes102030$",vat:"مسجل",note:"ميل الشركة الجديد"},
+  {n:"الكيلاني للمقاولات",m:"احمد عطيه ابوبكر عبدالجليل",k:"فردي",bk:"28312052300816",tax:"545703603",mail:"taxes.034@outlook.com",sys:"القديم",u1:"545703603_0",p1:"Masr2019",u2:"taxes.034@outlook.com",p2:"Taxes102030$",vat:"مسجل",note:"ميل إضافي: alkilany.company@gmail.com"},
+  {n:"فوكس للمقاولات العامة",m:"هشام رشاد هاشم ابو سعده",k:"فردي",bk:"26601251700151",tax:"508498694",mail:"Taxes.022@outlook.com",sys:"القديم",u1:"508498694",p1:"Taxes102030",u2:"companyfox42@gmail.com",p2:"@Fox.co32145",vat:"مسجل",note:"مش معايا صفحة الفاتورة الاكترونية"},
+  {n:"فهمي الشويخي لتشغيل المعاد",m:"تامر فهمي فهمي الشويخي",k:"فردي",bk:"29802101401497",tax:"303313463",mail:"Taxes.008@outlook.com",sys:"القديم",u1:"303313463",p1:"Taxes102023",u2:"",p2:"",vat:"مسجل",note:"توقف نهائي — تم تسليم البطاقة الضريبية"},
+  {n:"نادية عبدالعظيم محمود عبد الجواد",m:"نادية عبدالعظيم محمود عبد الجواد",k:"فردي",bk:"25401030103466",tax:"247388246",mail:"Taxes2050910@outlook.com",sys:"الجديدة",u1:"N_247388246",p1:"Taxes102030",u2:"Taxes2050910@outlook.com",p2:"Taxes102030$",vat:"غير مسجل",note:""},
+  {n:"احمد محمد أحمد محمدعبد الجواد",m:"احمد محمد أحمد محمدعبد الجواد",k:"فردي",bk:"25211251701658",tax:"232491240",mail:"Taxes205011@outlook.com",sys:"الجديدة",u1:"A_232491240",p1:"Taxes102023",u2:"Taxes205011@outlook.com",p2:"Taxes102030$",vat:"غير مسجل",note:""},
+  {n:"الرواد للطباعة",m:"عمرجمال عبدالغفار حامد",k:"فردي",bk:"28111151400878",tax:"481984968",mail:"Taxes205023@outlook.com",sys:"الجديدة",u1:"O_481984968",p1:"Taxes102030",u2:"Taxes205023@outlook.com",p2:"Taxes102030$",vat:"غير مسجل",note:""},
+  {n:"خليل شكري شحاته جرجس",m:"خليل شكري شحاته جرجس",k:"فردي",bk:"25703050104139",tax:"263850552",mail:"Taxes202535@outlook.com",sys:"الجديدة",u1:"kh_263850552",p1:"Taxes102030",u2:"",p2:"",vat:"غير مسجل",note:""},
+  {n:"تارجت ون",m:"ناجي حناالله رزق الله عبدالسيد",k:"فردي",bk:"28404201401037",tax:"337862540",mail:"Taxes.4838598852@outlook.com",sys:"الجديدة",u1:"N_337862540",p1:"Taxes102023",u2:"eng_nagy84@yahoo.com",p2:"Go01099938951*",vat:"مسجل",note:""},
+  {n:"هاني فايز مسعد قلاده",m:"هاني فايز مسعد قلاده",k:"فردي",bk:"27403252501516",tax:"374159785",mail:"Taxes.2088@outlook.com",sys:"الجديدة",u1:"H_374159785",p1:"Taxes102030",u2:"",p2:"",vat:"غير مسجل",note:""},
+  {n:"محمد طه الامام",m:"محمد طه الامام",k:"فردي",bk:"27306010104355",tax:"703868659",mail:"Taxes.207@outlook.com",sys:"الجديدة",u1:"M_703868659",p1:"Taxes102030",u2:"elyosr.tax.2222@outlook.com",p2:"Taxes102030$",vat:"غير مسجل",note:""},
+  {n:"الفهد",m:"أنور زكريا",k:"",bk:"",tax:"",mail:"",sys:"الجديدة",u1:"463763793",p1:"elFAHD@2025",u2:"fahdfoodco@gmail.com",p2:"Ha12345678@@",vat:"",note:""},
+  {n:"يو اي ستيل",m:"هدي رضا علي حوا",k:"فردي",bk:"",tax:"",mail:"",sys:"الجديدة",u1:"Uesteel",p1:"Uesteel@2025",u2:"Uesteel2006@gmail.com",p2:"Uesteel@2023",vat:"",note:""},
+  {n:"قنديل للاستشارات الهندسية",m:"مجدي قنديل",k:"شركة تضامن",bk:"25506110102718",tax:"708961193",mail:"Taxes.050@outlook.com",sys:"القديم",u1:"708961193_0",p1:"Taxes102030$",u2:"Taxes.050@outlook.com",p2:"Taxes102030$",vat:"غير مسجل",note:"منظومة جديدة: m_708961193 / Taxes102030$"},
+  {n:"مجدي قنديل ثروة عقارية",m:"مجدي قنديل",k:"فردي",bk:"25506110102718",tax:"410654647",mail:"Mkandeel116@hotmail.com",sys:"القديم",u1:"410654647_0",p1:"Nour@116",u2:"",p2:"",vat:"",note:"منظومة جديدة: M_410654647 / Taxes102030$ | ميل: magdy.kandeel@outlook.com"},
+  {n:"روماني خليل شكري",m:"روماني خليل شكري",k:"فردي",bk:"",tax:"264336070",mail:"",sys:"الجديدة",u1:"R_264336070",p1:"Taxes102030",u2:"",p2:"",vat:"",note:""},
+  {n:"احمد لطفي احمد حسن",m:"احمد لطفي احمد حسن",k:"فردي",bk:"",tax:"523743343",mail:"",sys:"الجديدة",u1:"A_523743343",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"صباح فايز غطاس",m:"صباح فايز غطاس",k:"فردي",bk:"",tax:"597187827",mail:"",sys:"الجديدة",u1:"S_597187827",p1:"Nol12791",u2:"",p2:"",vat:"",note:""},
+  {n:"سيد البنا",m:"سيد محمد عبد العظيم البنا",k:"شركة توصية بسيطة",bk:"",tax:"349732426",mail:"taxes.4838598855@outlook.com",sys:"الجديدة",u1:"s_349732426",p1:"Taxes102030",u2:"",p2:"",vat:"",note:""},
+  {n:"مجموعة المعادي الاستشاريىة",m:"محمد وحيد",k:"شركة توصية بسيطة",bk:"28608021401611",tax:"711168873",mail:"mohamed71116@outlook.com",sys:"القديمة",u1:"711168873_0",p1:"Taxes102030$",u2:"engwahed2008@gmail.com",p2:"Uesteel@2010",vat:"",note:"رقم إضافي: 29580715"},
+  {n:"فوكس للاستيراد والتصدير",m:"",k:"",bk:"",tax:"508657415",mail:"hishamibrahim93@outlook.com",sys:"القديمة",u1:"508657415_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"محمود جمعة سيد",m:"محمود جمعة سيد",k:"فردي",bk:"28907031401331",tax:"759566984",mail:"taxes.200@outlook.com",sys:"الجديدة",u1:"mhmoud_gomaa",p1:"Taxes102030",u2:"taxes.200@outlook.com",p2:"Taxes102030$",vat:"",note:""},
+  {n:"الادم للتوريدات العمومية",m:"احمد سيد عبده",k:"فردي",bk:"28906121400655",tax:"630660042",mail:"",sys:"الجديدة",u1:"m320514994",p1:"Mtco@2025",u2:"ahmedsayed7409@gmail.com",p2:"Mtco@2023",vat:"",note:""},
+  {n:"ماريانو للسياحة",m:"",k:"",bk:"",tax:"",mail:"",sys:"",u1:"",p1:"",u2:"mariano_travel@yahoo.com",p2:"Mariano2230@",vat:"",note:""},
+  {n:"ام ار جي لتوريدات المواد الغذائية",m:"مني محمد عبد المنعم",k:"فردي",bk:"28107071401221",tax:"735411115",mail:"taxes.mona.400@gmail.com",sys:"",u1:"m_735411115",p1:"Mo@1401221",u2:"taxes.mona.400@gmail.com",p2:"Taxes102030$",vat:"",note:"رقم إضافي: 54525407"},
+  {n:"هبه محمد عفيفي",m:"هبه محمد عفيفي",k:"فردي",bk:"",tax:"752314173",mail:"taxes.300@outlook.com",sys:"",u1:"Heba_Farag",p1:"Taxes102030",u2:"",p2:"",vat:"",note:""},
+  {n:"نماء للمقاولات العامة",m:"",k:"",bk:"",tax:"508650399",mail:"ebrahim.namaa@outlook.com",sys:"القديمة",u1:"508650399_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"اس ام ستيل",m:"سيد محمد عبد العظيم البنا",k:"",bk:"",tax:"",mail:"taxes.500@outlook.com",sys:"الجديدة",u1:"sayed_elbana",p1:"Taxes102030$",u2:"taxes.500@outlook.com",p2:"Taxes102030$",vat:"",note:"رقم إضافي: 87302053"},
+  {n:"اكاديمية المستقبل",m:"",k:"",bk:"",tax:"",mail:"taxes.600@outlook.com",sys:"",u1:"ashraf_attia",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"مكه الجديد",m:"",k:"",bk:"",tax:"",mail:"",sys:"",u1:"hassan_mecca",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"شركة الفاروق لتجارة الاسمنت (حساب ثاني)",m:"عادل فاروق عبدالعليم عبدالفتاح",k:"",bk:"",tax:"",mail:"",sys:"",u1:"aa542866285",p1:"Taxes102030",u2:"",p2:"",vat:"",note:""},
+  {n:"صيدليات محمد محمد مرسي",m:"محمد محمد مرسي",k:"فردي",bk:"",tax:"",mail:"",sys:"",u1:"Moh3morsy",p1:"Taxes102030$",u2:"mohamedmorsi3050@gmail.com",p2:"A123@456a",vat:"",note:""},
+  {n:"سيد كرم",m:"",k:"",bk:"",tax:"",mail:"",sys:"",u1:"sayed2024",p1:"S@@yed123456",u2:"",p2:"",vat:"",note:""},
+  {n:"شركة العبور لخدمات النظافة",m:"",k:"",bk:"",tax:"",mail:"",sys:"",u1:"369322452_0",p1:"Taxes102030$",u2:"a.refaie52@gmail.com",p2:"Taxes102030$",vat:"",note:""},
+  {n:"صيدلية المختارة",m:"",k:"",bk:"",tax:"",mail:"",sys:"",u1:"samira694",p1:"Zn311182",u2:"",p2:"",vat:"",note:""},
+  {n:"صيدلية احمد عبده",m:"",k:"",bk:"",tax:"",mail:"",sys:"القديمة",u1:"521255104_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"تي وان للاكسسوارات",m:"ناديه جاد جاب الله",k:"",bk:"",tax:"698685954",mail:"",sys:"الجديدة",u1:"N_698685954",p1:"Taalat@1",u2:"",p2:"",vat:"",note:""},
+  {n:"كافيه انيسفورس",m:"",k:"",bk:"",tax:"",mail:"",sys:"الجديدة",u1:"onesiphorus",p1:"Ahmed@2025",u2:"",p2:"",vat:"",note:""},
+  {n:"رواد الخليج",m:"",k:"",bk:"",tax:"645648493",mail:"",sys:"الجديدة",u1:"rowad645",p1:"Ha12345678",u2:"moataz.bellah.mohamed@gmail.com",p2:"Zizo@4444",vat:"",note:""},
+  {n:"اكاديمية سموحة",m:"ياسر محمد محمود حسنين",k:"فردي",bk:"",tax:"428040187",mail:"taxes.800@outlook.com",sys:"",u1:"428040187_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"جابر احمد للالكترونيات",m:"",k:"فردي",bk:"",tax:"768203589",mail:"taxes.900@outlook.com",sys:"",u1:"768203589_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"مكتب الخير",m:"احمد صبري حسين",k:"فردي",bk:"",tax:"686905865",mail:"ahmed.abo.shady@outlook.com",sys:"",u1:"686905865",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"زين مصطفي (سياره)",m:"زين مصطفي طرف الحاج كمال",k:"",bk:"",tax:"",mail:"zenmoustafa2025@outlook.com",sys:"",u1:"775641804_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"الوادي الجديد للمأكولات",m:"جمال جابر عبداللهي طرف أ/ رجب عزيز",k:"",bk:"",tax:"",mail:"gamal.gaber2025@outlook.com",sys:"",u1:"774758465_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"وليد رجب (ترزي)",m:"وليد رجب احمد طرف أ/ رجب عزيز",k:"",bk:"",tax:"",mail:"waleed.ragab2025@outlook.com",sys:"",u1:"481412778_0",p1:"Taxes102030$",u2:"",p2:"",vat:"",note:""},
+  {n:"وقار للاستثمار",m:"",k:"",bk:"",tax:"",mail:"waqarforinvestment@gmail.com",sys:"",u1:"653050135_0",p1:"123456wW@",u2:"waqarforinvestment@gmail.com",p2:"123456wW@",vat:"",note:"كود المحاسب: 780757"}
+];
+
+let filtered = [...companies];
+let activeFilter = 'all';
+let searchQ = '';
+
+function initials(name) {
+  const parts = name.trim().split(' ');
+  return parts.length >= 2 ? (parts[0][0] || '') + (parts[1][0] || '') : name.substring(0,2);
+}
+
+function doSearch(q) {
+  searchQ = q.trim().toLowerCase();
+  const cb = document.getElementById('clearBtn');
+  cb.style.display = searchQ ? 'flex' : 'none';
+  applyFilter();
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  doSearch('');
+}
+
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  applyFilter();
+}
+
+function applyFilter() {
+  filtered = companies.filter(c => {
+    const matchSearch = !searchQ || c.n.toLowerCase().includes(searchQ) || c.m.toLowerCase().includes(searchQ) || c.tax.includes(searchQ) || c.bk.includes(searchQ) || c.mail.toLowerCase().includes(searchQ);
+    let matchFilter = true;
+    if (activeFilter === 'مسجل') matchFilter = c.vat === 'مسجل';
+    else if (activeFilter === 'غير مسجل') matchFilter = c.vat === 'غير مسجل';
+    else if (activeFilter === 'الجديدة') matchFilter = c.sys && c.sys.includes('الجديد');
+    else if (activeFilter === 'القديم') matchFilter = c.sys && (c.sys.includes('القديم') || c.sys.includes('القديمة'));
+    return matchSearch && matchFilter;
+  });
+  renderList();
+}
+
+function renderList() {
+  const cont = document.getElementById('listContainer');
+  document.getElementById('countBadge').textContent = filtered.length + ' شركة';
+  if (!filtered.length) {
+    cont.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">لا توجد نتائج مطابقة</div></div>';
+    return;
+  }
+  cont.innerHTML = filtered.map(c => {
+    const idx = companies.indexOf(c);
+    const sub = [c.m, c.tax ? 'ضريبي: ' + c.tax : ''].filter(Boolean).join(' · ');
+    return `<div class="list-item" id="item_${idx}" onclick="showDetail(${idx})">
+      <div class="item-avatar">${initials(c.n)}</div>
+      <div class="item-body">
+        <div class="item-name">${c.n}</div>
+        <div class="item-sub">${sub || '—'}</div>
+      </div>
+      <div class="item-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function copyText(text, btn) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✓ تم';
+      setTimeout(() => btn.textContent = 'نسخ', 1500);
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.textContent = '✓ تم';
+    setTimeout(() => btn.textContent = 'نسخ', 1500);
+  }
+}
+
+function infoRow(label, val) {
+  if (!val) return '';
+  return `<div class="info-row">
+    <span class="info-label">${label}</span>
+    <span class="info-val">${val}</span>
+    <button class="copy-btn" onclick="copyText('${val.replace(/'/g,"\\'")}', this)">نسخ</button>
+  </div>`;
+}
+
+function showDetail(idx) {
+  const c = companies[idx];
+  const vatBadge = c.vat === 'مسجل' ? '<span class="badge badge-green">✓ مسجل ضريبي</span>' :
+                   c.vat === 'غير مسجل' ? '<span class="badge badge-red">✕ غير مسجل</span>' : '';
+  const sysBadge = c.sys ? `<span class="badge badge-blue">${c.sys}</span>` : '';
+  const kBadge = c.k ? `<span class="badge badge-gray">${c.k}</span>` : '';
+
+  let html = `
+    <div class="sheet-header">
+      <div class="sheet-avatar">${initials(c.n)}</div>
+      <div>
+        <div class="sheet-name">${c.n}</div>
+        ${c.m ? `<div class="sheet-mmol">${c.m}</div>` : ''}
+        <div class="badges">${vatBadge}${sysBadge}${kBadge}</div>
+      </div>
+    </div>`;
+
+  const regRows = [
+    infoRow('رقم البطاقة', c.bk),
+    infoRow('رقم الضريبي', c.tax),
+    infoRow('البريد الإلكتروني', c.mail),
+  ].filter(Boolean).join('');
+  if (regRows) html += `<div class="section-label">بيانات التسجيل</div><div class="info-card">${regRows}</div>`;
+
+  const taxRows = [infoRow('اسم المستخدم', c.u1), infoRow('كلمة المرور', c.p1)].filter(Boolean).join('');
+  if (taxRows) html += `<div class="section-label">منظومة الضرائب</div><div class="info-card">${taxRows}</div>`;
+
+  const invRows = [infoRow('اسم المستخدم', c.u2), infoRow('كلمة المرور', c.p2)].filter(Boolean).join('');
+  if (invRows) html += `<div class="section-label">الفاتورة الإلكترونية</div><div class="info-card">${invRows}</div>`;
+
+  if (c.note) html += `<div class="section-label">ملاحظات</div><div class="note-box"><div class="note-text">⚠️ ${c.note}</div></div>`;
+
+  html += `<button class="close-btn" onclick="closeDetail()">إغلاق</button>`;
+
+  document.getElementById('sheetContent').innerHTML = html;
+  document.getElementById('overlay').classList.add('show');
+  document.getElementById('detailSheet').classList.add('show');
+}
+
+function closeDetail() {
+  document.getElementById('overlay').classList.remove('show');
+  document.getElementById('detailSheet').classList.remove('show');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+renderList();
+</script>
+</body>
+</html>
